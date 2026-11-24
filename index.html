@@ -332,7 +332,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Nov 14, 2026, 2:07 PM CT</footer>
+<footer class="ver" id="ver">Last updated Nov 23, 2026, 8:16 PM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1685,10 +1685,11 @@ function exCard(w,e,i,block){
         else if(prev&&prev.rows.length&&pre){const pr=prev.rows[n]||prev.rows[prev.rows.length-1]; const px=sd==='L'?(hasL(pr)?pr.lx:pr.x):pr.x; if(px!==''&&px!=null&&+px>0){xv=px;xpre=true}}
       }
       const on=r[kr]!==undefined&&r[kr]!==''&&r[kr]!==null;
+      let tg=tgt; for(let m=n-1;m>=0;m--){const v=(saved[m]||{})[kr]; if(v!==undefined&&v!==''&&v!==null){tg=v;break}} // reps you already logged this workout become the goal for the sets after
       return `<span class="sl">${lab}</span>`+
         (showW?`<input inputmode="decimal" aria-label="Set ${n+1}${al} weight in ${isCable(ex)?'plates':'pounds'}" data-set="${block}|${i}|${n}|${kw}" class="${pre?'pre':''}" value="${wv??''}" placeholder="${isCable(ex)?'plates':'lb'}">`:'')+
         (cab?`<input inputmode="decimal" aria-label="Set ${n+1}${al} extra pounds on the pin extender" data-set="${block}|${i}|${n}|${kx}" class="${xpre?'pre':''}" value="${xv??''}" placeholder="+ lb">`:'')+
-        `<input inputmode="numeric" aria-label="Set ${n+1}${al} ${unit}" data-set="${block}|${i}|${n}|${kr}" data-target="${tgt}" value="${r[kr]??''}" placeholder="${tgt}">`+
+        `<input inputmode="numeric" aria-label="Set ${n+1}${al} ${unit}" data-set="${block}|${i}|${n}|${kr}" data-target="${tg}" value="${r[kr]??''}" placeholder="${tg}">`+
         `<button class="ck ${on?'on':''}" data-act="setdone" data-set="${block}|${i}|${n}|${kr}" aria-pressed="${on}" aria-label="Log set ${n+1}${al} as shown">✓</button>`;
     };
     rows+=ex.u?side('R')+side('L'):side('');
