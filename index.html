@@ -332,7 +332,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Nov 23, 2026, 8:16 PM CT</footer>
+<footer class="ver" id="ver">Last updated Nov 28, 2026, 11:32 AM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1334,10 +1334,28 @@ function genWorkout(wk,di,focus,phi,regen,hist,sib){
   const w=best||last; w.id=wk+'#'+di; w.wk=wk; w.di=di; return w;
 }
 
+// A week only moves you on to the next phase if you did at least 2 workouts in it; otherwise the same phase repeats.
+function doneCount(wk){let n=0;for(let i=0;i<4;i++){const s=S.sessions[wk+'#'+i];if(s&&s.done)n++}return n}
+function started(wk){for(let i=0;i<8;i++){const s=S.sessions[wk+'#'+i]; if(!s) continue; if(s.done) return true; if(Object.values(s.sets||{}).some(a=>Array.isArray(a)&&a.some(r=>r&&(r.r!==undefined&&r.r!==''||r.w!==undefined&&r.w!==''||r.lr||r.lw)))) return true} return false}
+function phaseFor(wk){
+  const keys=Object.keys(S.weeks).filter(k=>k<wk).sort();
+  if(!keys.length||!S.start) return ((weeksBetween(S.start||wk,wk)%4)+4)%4;
+  const prev=keys[keys.length-1], pph=S.weeks[prev].ph, over=addDays(parse(prev),6)<parse(iso(new Date()));
+  if(pph===3) return 0; // after a Recover week, always on to Build
+  return (over&&doneCount(prev)<2)?pph:(pph+1)%4;
+}
+// weeks that are not started yet are re-planned if the phase should be different (for example after a quiet week)
+function refreshPhases(){
+  if(!S.start) return;
+  const thisMon=iso(mondayOf(new Date())); let changed=false;
+  Object.keys(S.weeks).sort().forEach(k=>{ if(k<thisMon||k===S.start||!S.weeks[k]||started(k)) return;
+    const want=phaseFor(k); if(S.weeks[k].ph!==want){ delete S.weeks[k]; genWeek(k); changed=true } });
+  if(changed) save();
+}
 function genWeek(wk){
   if(!S.start) S.start=wk;
   const idx=weeksBetween(S.start,wk);
-  const ph=((idx%4)+4)%4;
+  const ph=phaseFor(wk);
   const base=['pull','legs','push','full'];
   const rot=((idx%4)+4)%4;
   const order=base.map((_,i)=>base[(i+rot)%4]);
@@ -2331,6 +2349,7 @@ function toeMigrate(){ // one time: rebuild this week's and later weeks' untouch
         if(!started&&!w.extra&&has) regenDay(k,di) }) }) }catch(e){}
   save(); }
 function route(){
+  try{refreshPhases()}catch(e){}
   if((S.toeV||0)<2&&toeOn()) toeMigrate();
   const h=location.hash.replace(/^#\/?/,'').split('/');
   const okWk=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?iso(mondayOf(parse(v))):null;
