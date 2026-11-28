@@ -332,7 +332,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Nov 28, 2026, 11:33 AM CT</footer>
+<footer class="ver" id="ver">Last updated Nov 28, 2026, 11:36 AM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1341,8 +1341,7 @@ function phaseFor(wk){
   const keys=Object.keys(S.weeks).filter(k=>k<wk).sort();
   if(!keys.length||!S.start) return ((weeksBetween(S.start||wk,wk)%4)+4)%4;
   const prev=keys[keys.length-1], pph=S.weeks[prev].ph, over=addDays(parse(prev),6)<parse(iso(new Date()));
-  if(pph===3) return 0; // after a Recover week, always on to Build
-  const dc=doneCount(prev); if(over&&dc<2) return pph;
+  const dc=doneCount(prev); if(over&&dc<2) return pph===3?0:pph; // a quiet Recover week has done its job, so on to Build
   if(over&&dc===2&&(S.phaseChoice||{})[prev]==='stay') return pph; // you chose to stay for another week
   return (pph+1)%4;
 }
@@ -1361,7 +1360,7 @@ function askPhase(){
   const thisMon=iso(mondayOf(new Date())); const keys=Object.keys(S.weeks).filter(k=>k<thisMon).sort(); if(!keys.length) return;
   const prev=keys[keys.length-1]; if(!S.weeks[thisMon]||started(thisMon)) return;
   const pph=S.weeks[prev].ph; S.phaseChoice=S.phaseChoice||{};
-  if(pph===3||doneCount(prev)!==2||S.phaseChoice[prev]) return;
+  if(doneCount(prev)!==2||S.phaseChoice[prev]) return;
   const nxt=(pph+1)%4, d=document.createElement('div'); d.id='phaseask';
   d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
   d.innerHTML='<div role="dialog" aria-modal="true" style="background:var(--surface);color:var(--ink);border-radius:20px;padding:22px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.4)"><div style="font-size:22px;font-weight:700;margin-bottom:8px">You did 2 workouts in your '+PHNAME[pph]+' week</div><p style="font-size:17px;line-height:1.4;margin:0 0 16px">Do you want to stay in '+PHNAME[pph]+' for another week, or move on to '+PHNAME[nxt]+'?</p><div style="display:flex;flex-direction:column;gap:10px"><button class="btn" data-ph="stay" style="font-size:18px;padding:14px">Stay in '+PHNAME[pph]+'</button><button class="btn teal" data-ph="next" style="font-size:18px;padding:14px">Move on to '+PHNAME[nxt]+'</button></div></div>';
