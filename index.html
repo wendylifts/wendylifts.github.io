@@ -332,7 +332,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Nov 28, 2026, 11:32 AM CT</footer>
+<footer class="ver" id="ver">Last updated Nov 28, 2026, 11:33 AM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1342,7 +1342,9 @@ function phaseFor(wk){
   if(!keys.length||!S.start) return ((weeksBetween(S.start||wk,wk)%4)+4)%4;
   const prev=keys[keys.length-1], pph=S.weeks[prev].ph, over=addDays(parse(prev),6)<parse(iso(new Date()));
   if(pph===3) return 0; // after a Recover week, always on to Build
-  return (over&&doneCount(prev)<2)?pph:(pph+1)%4;
+  const dc=doneCount(prev); if(over&&dc<2) return pph;
+  if(over&&dc===2&&(S.phaseChoice||{})[prev]==='stay') return pph; // you chose to stay for another week
+  return (pph+1)%4;
 }
 // weeks that are not started yet are re-planned if the phase should be different (for example after a quiet week)
 function refreshPhases(){
@@ -1351,6 +1353,21 @@ function refreshPhases(){
   Object.keys(S.weeks).sort().forEach(k=>{ if(k<thisMon||k===S.start||!S.weeks[k]||started(k)) return;
     const want=phaseFor(k); if(S.weeks[k].ph!==want){ delete S.weeks[k]; genWeek(k); changed=true } });
   if(changed) save();
+}
+const PHNAME=['Build','Strength','Volume','Recover'];
+// After a week with exactly 2 workouts, ask whether to stay in that phase or move on
+function askPhase(){
+  if(document.getElementById('phaseask')||!S.start) return;
+  const thisMon=iso(mondayOf(new Date())); const keys=Object.keys(S.weeks).filter(k=>k<thisMon).sort(); if(!keys.length) return;
+  const prev=keys[keys.length-1]; if(!S.weeks[thisMon]||started(thisMon)) return;
+  const pph=S.weeks[prev].ph; S.phaseChoice=S.phaseChoice||{};
+  if(pph===3||doneCount(prev)!==2||S.phaseChoice[prev]) return;
+  const nxt=(pph+1)%4, d=document.createElement('div'); d.id='phaseask';
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+  d.innerHTML='<div role="dialog" aria-modal="true" style="background:var(--surface);color:var(--ink);border-radius:20px;padding:22px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.4)"><div style="font-size:22px;font-weight:700;margin-bottom:8px">You did 2 workouts in your '+PHNAME[pph]+' week</div><p style="font-size:17px;line-height:1.4;margin:0 0 16px">Do you want to stay in '+PHNAME[pph]+' for another week, or move on to '+PHNAME[nxt]+'?</p><div style="display:flex;flex-direction:column;gap:10px"><button class="btn" data-ph="stay" style="font-size:18px;padding:14px">Stay in '+PHNAME[pph]+'</button><button class="btn teal" data-ph="next" style="font-size:18px;padding:14px">Move on to '+PHNAME[nxt]+'</button></div></div>';
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-ph]'); if(!b) return;
+    S.phaseChoice[prev]=b.dataset.ph; save(); d.remove(); refreshPhases(); render(true); toast(b.dataset.ph==='stay'?'Staying in '+PHNAME[pph]:'Moving on to '+PHNAME[nxt]) });
+  document.body.appendChild(d);
 }
 function genWeek(wk){
   if(!S.start) S.start=wk;
@@ -2360,6 +2377,7 @@ function route(){
   else{U.tab='workout';U.wk=(h[0]==='week'&&okWk(h[1]))||iso(mondayOf(new Date()))}
   if(S.start&&U.wk<S.start) U.wk=S.start;
   ensureWeek(U.wk); render(); window.scrollTo(0,0);
+  try{askPhase()}catch(e){}
   if(U.tab==='day'){ // returning to a workout in progress: jump to the orange exercise
     const c=document.querySelector('article.ex.current'), any=document.querySelector('article.ex.complete, article.ex.started, li[data-warm].complete');
     if(c&&any) setTimeout(()=>c.scrollIntoView({block:'start'}),60) }
