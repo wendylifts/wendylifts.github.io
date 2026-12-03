@@ -336,7 +336,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Dec 2, 2026, 8:35 PM CT</footer>
+<footer class="ver" id="ver">Last updated Dec 2, 2026, 8:37 PM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1705,7 +1705,7 @@ function exCard(w,e,i,block){
   const extOn=cab0&&((s&&s.ext&&s.ext[e.id]!==undefined)?!!s.ext[e.id]:(swc?swc.x>0:!!(prev&&prev.rows.some(r=>+r.x>0||+r.lx>0))));
   const cab=extOn;
   const unit=timed?'seconds':'reps';
-  let rows='';
+  let rows=''; const lastW={};
   for(let n=0;n<e.sets;n++){
     const r=saved[n]||{};
     const side=(sd)=>{
@@ -1716,6 +1716,8 @@ function exCard(w,e,i,block){
         if(sw!=null){wv=swc?swc.p:sw;pre=true}
         else if(prev&&prev.rows.length){const pr=prev.rows[n]||prev.rows[prev.rows.length-1]; const pv=sd==='L'?(hasL(pr)?pr.lw:pr.w):pr.w; if(pv!==''&&pv!=null){wv=pv;pre=true}}
       }
+      if(showW&&(wv===''||wv==null)&&lastW[sd||'R']!==undefined){wv=lastW[sd||'R'];pre=true} // a set you add takes the weight of the set before it
+      if(showW&&wv!==''&&wv!=null) lastW[sd||'R']=wv;
       let xv=r[kx], xpre=false;
       if(cab&&(xv===undefined||xv===''||xv===null)){
         xv='';
