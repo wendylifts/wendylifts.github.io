@@ -336,7 +336,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Dec 14, 2026, 8:00 AM CT</footer>
+<footer class="ver" id="ver">Last updated Dec 14, 2026, 8:04 AM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1493,6 +1493,7 @@ function lastBefore(exId,wid,timed,skipRecover){
 const PHF=[0.92,0.95,0.90,0.85]; // how much of your estimated max to use: Build, Strength, Volume, Recover
 function phaseOf(wid){const w=S.weeks[String(wid).split('#')[0]];return w&&typeof w.ph==='number'?w.ph:null}
 const WHY=['Build week: moderate weight, steady reps.','Strength week: heavier weight, fewer reps.','Volume week: lighter weight, more reps.','Recover week: go lighter and leave about 3 reps in the tank.'];
+const cabUp=(ex,nw)=>isCable(ex)?' Any small add-on works on the pin extender, or take a full plate ('+cabLb()+' lb) if it feels easy.':''; // note after a cable step up
 const bump=(ex,inc)=>isCable(ex)?Math.max(inc,2/cabLb()):inc; // a cable step up is about 2 lb
 function phaseSuggest(ex,e,prev,wid,inc,top){
   const phi=phaseOf(wid), pphi=prev.wid?phaseOf(prev.wid):null;
@@ -1507,7 +1508,7 @@ function phaseSuggest(ex,e,prev,wid,inc,top){
   if(phi===3){ nw=Math.max(inc,Math.min(nw,Math.round(top*0.85/inc)*inc)); if(isCable(ex)) nw=snapCab(nw) } // a recover week goes lighter, never heavier
   const same=Math.abs(nw-top)<inc; if(same) nw=top;
   const up=nw>top;
-  return {text:'Last time (a '+PHASES[pphi].n+' week) you did '+wt(ex,top)+'. '+(same?'Stay at '+wt(ex,nw)+' and aim for '+e.lo+' to '+e.hi+' reps.':'Try '+wt(ex,nw)+(up?'.':' for '+e.lo+' to '+e.hi+' reps.')),w:nw,r:e.lo};
+  return {text:'Last time (a '+PHASES[pphi].n+' week) you did '+wt(ex,top)+'. '+(same?'Stay at '+wt(ex,nw)+' and aim for '+e.lo+' to '+e.hi+' reps.':'Try '+wt(ex,nw)+(up?'.'+cabUp(ex,nw):' for '+e.lo+' to '+e.hi+' reps.')),w:nw,r:e.lo};
 }
 function suggest(ex,e,prev,wid){
   if(!prev) return null;
@@ -1522,7 +1523,7 @@ function suggest(ex,e,prev,wid){
   if(top>0&&wid){const ps=phaseSuggest(ex,e,prev,wid,inc,top); if(ps) return ps}
   if(top>0){
     if(CAPPED.has(ex.id)&&top>=dbMax()&&hitTop){const nr=Math.min(25,Math.max(...rs)+1);return {text:'You are at your '+top+' lb limit for this move, so keep the weight and add a rep: aim for '+nr+'. For heavier work, try the barbell bench press.',w:top,r:nr}}
-    if(hitTop){const nw=CAPPED.has(ex.id)?Math.min(top+inc,Math.max(dbMax(),top)):isCable(ex)?snapCab(top+bump(ex,inc)):top+inc;return {text:'You hit the top of the range. Try '+wt(ex,nw)+'.',w:nw,r:e.lo}}
+    if(hitTop){const nw=CAPPED.has(ex.id)?Math.min(top+inc,Math.max(dbMax(),top)):isCable(ex)?snapCab(top+bump(ex,inc)):top+inc;return {text:'You hit the top of the range. Try '+wt(ex,nw)+'.'+cabUp(ex,nw),w:nw,r:e.lo}}
     return {text:'Stay at '+wt(ex,top)+' and add a rep or two.',w:top,r:Math.min(e.hi,Math.max(...rs)+1)};
   }
   const best=Math.max(...rs); return {text:'Beat '+best+' reps.',w:'',r:best+1};
