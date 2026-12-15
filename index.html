@@ -336,7 +336,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Dec 14, 2026, 8:04 AM CT</footer>
+<footer class="ver" id="ver">Last updated Dec 15, 2026, 5:52 PM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -2473,6 +2473,7 @@ document.addEventListener('click',ev=>{
     const on=b.classList.contains('on');
     if(on) ri.value=''; else if(!ri.value) ri.value=ri.dataset.target;
     const wi=document.querySelector(`input[data-set="${b.dataset.set.replace(/r$/,'w')}"]`); if(wi) wi.classList.remove('pre');
+    const xi=document.querySelector(`input[data-set="${b.dataset.set.replace(/r$/,'x')}"]`); if(xi) xi.classList.remove('pre'); // the + lb box turns solid too once the set is logged
     storeSet(ri); b.classList.toggle('on',!on); b.setAttribute('aria-pressed',String(!on)); save(); updateDone(true);
     clearTimeout(b._rt); delete b.dataset.pend;
     if(!on) afterSet(b);
