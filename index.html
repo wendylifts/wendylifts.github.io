@@ -336,7 +336,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Dec 20, 2026, 7:07 PM CT</footer>
+<footer class="ver" id="ver">Last updated Dec 20, 2026, 7:10 PM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1503,7 +1503,7 @@ function phaseSuggest(ex,e,prev,wid,inc,top){
   const tr=Math.round((e.lo+e.hi)/2);
   let nw=e1/(1+tr/30)*PHF[phi];
   nw=Math.max(inc,Math.round(nw/inc)*inc); if(isCable(ex)) nw=snapCab(nw);
-  if(phi!==3&&fr.every(r=>(+r.r||0)>=e.hi)) nw=Math.max(nw,isCable(ex)?snapCab(top+bump(ex,inc)):top+inc); // you already reached the top reps at this weight, so go up, not down
+  if(phi!==3&&fr.some(r=>(+r.w||0)>=top-1e-6&&(+r.r||0)>=e.hi)) nw=Math.max(nw,isCable(ex)?snapCab(top+bump(ex,inc)):top+inc); // you already reached the top reps at this weight, so go up, not down
   if(CAPPED.has(ex.id)) nw=Math.min(nw,Math.max(dbMax(),top));
   if(phi===3){ nw=Math.max(inc,Math.min(nw,Math.round(top*0.85/inc)*inc)); if(isCable(ex)) nw=snapCab(nw) } // a recover week goes lighter, never heavier
   const same=Math.abs(nw-top)<inc; if(same) nw=top;
@@ -1516,6 +1516,9 @@ const isDb=ex=>!!ex&&ex.eq.includes('db')&&!ex.eq.includes('cable')&&!ex.eq.incl
 function suggest(ex,e,prev,wid){
   const r=suggest0(ex,e,prev,wid); if(!r||!isDb(ex)||!(+r.w>0)||!prev) return r;
   const top=Math.max(0,...flat(prev.rows).map(x=>+x.w||0)), w=+r.w, L=dbSizes(); let n=w;
+  const topReps=Math.max(0,...flat(prev.rows).filter(x=>(+x.w||0)>=top-1e-6).map(x=>+x.r||0)), up=L.find(x=>x>top+1e-6);
+  if(!e.secs&&top>0&&topReps>=e.hi&&!(wid&&phaseOf(wid)===3)&&(!up||(up-top)/top>0.1)&&!(CAPPED.has(ex.id)&&top>=dbMax())){ // you reached the top reps and the next dumbbell is a big jump: add reps at the same weight
+    const nr=Math.min(25,e.hi+3); return {text:'Last time you did '+topReps+' reps at '+top+' lb. The next dumbbell is a big jump, so stay at '+top+' lb and aim for '+nr+' reps.',w:top,r:nr,over:true}}
   if(w>top+1e-6) n=L.find(x=>x>=w-1e-6)||L[L.length-1]; else if(w<top-1e-6) n=[...L].reverse().find(x=>x<=w+1e-6)||L[0];
   if(CAPPED.has(ex.id)) n=Math.min(n,Math.max(dbMax(),top));
   if(Math.abs(n-w)<1e-6) return r;
@@ -1591,6 +1594,7 @@ function presc(e){return `${e.sets} × ${repText(e)}`}
 
 function targetReps(e,sg){
   if(e.secs) return (sg&&sg.r>0)?Math.min(sg.r,300):e.secs;
+  if(sg&&sg.over&&sg.r) return Math.min(25,sg.r); // a suggestion to add reps beyond the usual range
   if(sg&&sg.r) return Math.min(e.hi,Math.max(e.lo,sg.r));
   return Math.round((e.lo+e.hi)/2);
 }
