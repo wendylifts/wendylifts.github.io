@@ -336,7 +336,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Dec 20, 2026, 7:10 PM CT</footer>
+<footer class="ver" id="ver">Last updated Dec 20, 2026, 7:43 PM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1511,8 +1511,8 @@ function phaseSuggest(ex,e,prev,wid,inc,top){
   return {text:'Last time (a '+PHASES[pphi].n+' week) you did '+wt(ex,top)+'. '+(same?'Stay at '+wt(ex,nw)+' and aim for '+e.lo+' to '+e.hi+' reps.':'Try '+wt(ex,nw)+(up?'.'+cabUp(ex,nw):' for '+e.lo+' to '+e.hi+' reps.')),w:nw,r:e.lo};
 }
 // Dumbbells only come in the sizes you own, so a suggested dumbbell weight snaps to one of them
-const dbSizes=()=>{const a=String(S.dbsizes||'5,10,15,20,25,30').split(/[,\s]+/).map(Number).filter(x=>x>0).sort((a,b)=>a-b);return a.length?a:[5,10,15,20,25,30]};
-const isDb=ex=>!!ex&&ex.eq.includes('db')&&!ex.eq.includes('cable')&&!ex.eq.includes('kb');
+const dbSizes=()=>{const a=String(S.dbsizes||'5,10,12,15,20,25,30').split(/[,\s]+/).map(Number).filter(x=>x>0).sort((a,b)=>a-b);return a.length?a:[5,10,12,15,20,25,30]};
+const isDb=ex=>!!ex&&(ex.id==='russian'||ex.eq.some(t=>/db/.test(t)))&&!ex.eq.includes('cable');
 function suggest(ex,e,prev,wid){
   const r=suggest0(ex,e,prev,wid); if(!r||!isDb(ex)||!(+r.w>0)||!prev) return r;
   const top=Math.max(0,...flat(prev.rows).map(x=>+x.w||0)), w=+r.w, L=dbSizes(); let n=w;
