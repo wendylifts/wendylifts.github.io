@@ -336,7 +336,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Dec 27, 2026, 12:26 PM CT</footer>
+<footer class="ver" id="ver">Last updated Dec 27, 2026, 12:27 PM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1519,7 +1519,9 @@ function phaseSuggest(ex,e,prev,wid,inc,top){
   if(phi===3){ nw=Math.max(inc,Math.min(nw,Math.round(top*0.85/inc)*inc)); if(isCable(ex)) nw=snapCab(nw) } // a recover week goes lighter, never heavier
   const same=Math.abs(nw-top)<inc; if(same) nw=top;
   const up=nw>top;
-  return {text:'Last time (a '+PHASES[pphi].n+' week) you did '+wt(ex,top)+'. '+(same?'Stay at '+wt(ex,nw)+' and aim for '+e.lo+' to '+e.hi+' reps.':'Try '+wt(ex,nw)+(up?'.'+cabUp(ex,nw):' for '+e.lo+' to '+e.hi+' reps.'))+floorNote,w:nw,r:e.lo};
+  const bt=Math.max(0,...fr.filter(r=>(+r.w||0)>=top-1e-6).map(r=>+r.r)); // best reps at the top weight last time
+  const goal=(same&&phi!==3&&bt>=e.lo&&bt<e.hi)?bt+1:e.lo; // staying at the same weight: beat your reps, never fewer
+  return {text:'Last time (a '+PHASES[pphi].n+' week) you did '+wt(ex,top)+(goal>e.lo?' for '+bt+' reps':'')+'. '+(same?'Stay at '+wt(ex,nw)+' and aim for '+(goal>e.lo?goal+' reps.':e.lo+' to '+e.hi+' reps.'):'Try '+wt(ex,nw)+(up?'.'+cabUp(ex,nw):' for '+e.lo+' to '+e.hi+' reps.'))+floorNote,w:nw,r:goal};
 }
 // Dumbbells only come in the sizes you own, so a suggested dumbbell weight snaps to one of them
 const dbSizes=()=>{const a=String(S.dbsizes||'5,10,12,15,20,25,30').split(/[,\s]+/).map(Number).filter(x=>x>0).sort((a,b)=>a-b);return a.length?a:[5,10,12,15,20,25,30]};
