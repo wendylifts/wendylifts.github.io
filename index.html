@@ -336,7 +336,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Dec 20, 2026, 7:43 PM CT</footer>
+<footer class="ver" id="ver">Last updated Dec 27, 2026, 10:45 AM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1517,6 +1517,8 @@ function suggest(ex,e,prev,wid){
   const r=suggest0(ex,e,prev,wid); if(!r||!isDb(ex)||!(+r.w>0)||!prev) return r;
   const top=Math.max(0,...flat(prev.rows).map(x=>+x.w||0)), w=+r.w, L=dbSizes(); let n=w;
   const topReps=Math.max(0,...flat(prev.rows).filter(x=>(+x.w||0)>=top-1e-6).map(x=>+x.r||0)), up=L.find(x=>x>top+1e-6);
+  if(!e.secs&&top>0&&topReps>e.hi&&up&&!(wid&&phaseOf(wid)===3)&&!(CAPPED.has(ex.id)&&up>Math.max(dbMax(),top))) // you did more reps than this week asks for, so go heavier even if it is a big jump
+    return {text:'Last time you did '+topReps+' reps at '+top+' lb, which is more than this week\'s '+e.lo+' to '+e.hi+'. Go heavier: try '+up+' lb for '+e.lo+' to '+e.hi+' reps.',w:up,r:e.lo};
   if(!e.secs&&top>0&&topReps>=e.hi&&!(wid&&phaseOf(wid)===3)&&(!up||(up-top)/top>0.1)&&!(CAPPED.has(ex.id)&&top>=dbMax())){ // you reached the top reps and the next dumbbell is a big jump: add reps at the same weight
     const nr=Math.min(25,e.hi+3); return {text:'Last time you did '+topReps+' reps at '+top+' lb. The next dumbbell is a big jump, so stay at '+top+' lb and aim for '+nr+' reps.',w:top,r:nr,over:true}}
   if(w>top+1e-6) n=L.find(x=>x>=w-1e-6)||L[L.length-1]; else if(w<top-1e-6) n=[...L].reverse().find(x=>x<=w+1e-6)||L[0];
