@@ -336,7 +336,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Dec 27, 2026, 11:12 AM CT</footer>
+<footer class="ver" id="ver">Last updated Dec 27, 2026, 12:26 PM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1554,7 +1554,7 @@ function suggest0(ex,e,prev,wid){
     if(hitTop){const nw=CAPPED.has(ex.id)?Math.min(top+inc,Math.max(dbMax(),top)):isCable(ex)?snapCab(top+bump(ex,inc)):top+inc;return {text:'You hit the top of the range. Try '+wt(ex,nw)+'.'+cabUp(ex,nw),w:nw,r:e.lo}}
     return {text:'Stay at '+wt(ex,top)+' and add a rep or two.',w:top,r:Math.min(e.hi,Math.max(...rs)+1)};
   }
-  const best=Math.max(...rs); return {text:'Beat '+best+' reps.',w:'',r:best+1};
+  const best=Math.max(...rs); return {text:'Last time your best set was '+best+' reps. Aim for '+(best+1)+(best>=e.hi&&ex.l?', or hold a weight to make it harder.':'.'),w:'',r:best+1,over:true};
 }
 const hasL=r=>r&&r.lr!==undefined&&r.lr!==''&&r.lr!==null;
 const effp=(w,x)=>{const a=+w||0,b=+x||0;return b>0?a+b/cabLb():w}; // a cable weight is plates plus pounds added on the pin extender
