@@ -336,7 +336,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Dec 27, 2026, 12:27 PM CT</footer>
+<footer class="ver" id="ver">Last updated Dec 27, 2026, 12:34 PM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1186,8 +1186,8 @@ function estimate(w){
     if(seen[e.grp]) continue; seen[e.grp]=1;
     const g=w.main.filter(x=>x.grp===e.grp);
     const sets=Math.max(...g.map(x=>x.sets));
-    if(w.format==='circuit') s+=sets*(g.reduce((a,x)=>a+workSecs(x)+12,0)+75);
-    else s+=sets*(g.reduce((a,x)=>a+workSecs(x)+10,0)+Math.max(...g.map(x=>x.rest))*0.7);
+    if(w.format==='circuit') s+=sets*(g.reduce((a,x)=>a+workSecs(x)+30,0)+75); // +30s per move for walking over and changing weights
+    else s+=sets*(g.reduce((a,x)=>a+workSecs(x)+30,0)+Math.max(...g.map(x=>x.rest))*0.7);
   }
   for(const e of w.abs) s+=e.sets*(workSecs(e)+e.rest+8);
   return Math.round(s/60);
@@ -1292,7 +1292,7 @@ function fit(w,rng,all,used,focus,phi,wf){
       if(w.main.filter(e=>!e.fin).length>4&&idx>=0&&!w.main[idx].grp){w.main.splice(idx,1);continue}
       break;
     } else if(m<T-2){
-      const cap=w.format==='circuit'?5:4;
+      const cap=w.format==='circuit'?5:w.format==='superset'?3:4; // supersets stay at 3 sets: the setup between moves makes 4 run long
       const upCand=w.main.filter(e=>!e.fin&&e.sets<cap).sort((a,b)=>a.sets-b.sets)[0];
       if(upCand){
         if(w.format==='circuit') w.main.forEach(e=>{if(!e.fin&&e.sets<cap) e.sets++});
