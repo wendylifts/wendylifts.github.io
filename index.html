@@ -336,7 +336,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Dec 27, 2026, 11:08 AM CT</footer>
+<footer class="ver" id="ver">Last updated Dec 27, 2026, 11:12 AM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1499,17 +1499,27 @@ function phaseSuggest(ex,e,prev,wid,inc,top){
   const phi=phaseOf(wid), pphi=prev.wid?phaseOf(prev.wid):null;
   if(phi==null||pphi==null||phi===pphi||!PHASES[phi]||!PHASES[pphi]) return null;
   const fr=flat(prev.rows).filter(r=>(+r.w||0)>0&&(+r.r||0)>0); if(!fr.length) return null;
-  const e1=Math.max(...fr.map(r=>(+r.w)*(1+(+r.r)/30))); // estimated one-rep max from your best set
+  const e1s=rows=>Math.max(0,...flat(rows).filter(r=>(+r.w||0)>0&&(+r.r||0)>0).map(r=>(+r.w)*(1+(+r.r)/30)));
+  const cut=iso(addDays(new Date(),-56));
+  const hist=exSessions(ex.id).filter(x=>x.wid!==wid&&x.date>=cut&&phaseOf(x.wid)!==3&&(x.rows[0].t===undefined?!ex.secs:!x.rows[0].t)).slice(-4);
+  const e1=Math.max(e1s(prev.rows),...hist.map(x=>e1s(x.rows))); // estimated one-rep max from your best recent set, in any phase (so getting stronger in one phase lifts the others)
   const tr=Math.round((e.lo+e.hi)/2);
   let nw=e1/(1+tr/30)*PHF[phi];
   nw=Math.max(inc,Math.round(nw/inc)*inc); if(isCable(ex)) nw=snapCab(nw);
   if(phi!==3&&fr.some(r=>(+r.w||0)>=top-1e-6&&(+r.r||0)>=e.hi)) nw=Math.max(nw,isCable(ex)?snapCab(top+bump(ex,inc)):top+inc); // you already reached the top reps at this weight, so go up, not down
   if(phi!==3&&fr.some(r=>(+r.w||0)>=top-1e-6&&(+r.r||0)>=e.lo)) nw=Math.max(nw,top); // you already did this weight for at least the new range's reps, so never go lighter
+  // each phase beats its own last time: the weight from your last week of this same phase is the floor, and one step up if you hit the top reps then
+  let floorNote='';
+  const same0=phi===3?null:exSessions(ex.id).filter(x=>x.wid!==wid&&phaseOf(x.wid)===phi&&(x.rows[0].t===undefined?!ex.secs:!x.rows[0].t)).pop();
+  if(same0){ const sr=flat(same0.rows).filter(r=>(+r.w||0)>0&&(+r.r||0)>0);
+    if(sr.length){ const st=Math.max(...sr.map(r=>+r.w)), sReps=Math.max(...sr.filter(r=>+r.w>=st-1e-6).map(r=>+r.r));
+      let fl=sReps>=e.hi?(isCable(ex)?snapCab(st+bump(ex,inc)):st+inc):st;
+      if(fl>nw+1e-6){ nw=fl; floorNote=' Beat your last '+PHASES[phi].n+' week ('+wt(ex,st)+' for '+sReps+' reps).' } } }
   if(CAPPED.has(ex.id)) nw=Math.min(nw,Math.max(dbMax(),top));
   if(phi===3){ nw=Math.max(inc,Math.min(nw,Math.round(top*0.85/inc)*inc)); if(isCable(ex)) nw=snapCab(nw) } // a recover week goes lighter, never heavier
   const same=Math.abs(nw-top)<inc; if(same) nw=top;
   const up=nw>top;
-  return {text:'Last time (a '+PHASES[pphi].n+' week) you did '+wt(ex,top)+'. '+(same?'Stay at '+wt(ex,nw)+' and aim for '+e.lo+' to '+e.hi+' reps.':'Try '+wt(ex,nw)+(up?'.'+cabUp(ex,nw):' for '+e.lo+' to '+e.hi+' reps.')),w:nw,r:e.lo};
+  return {text:'Last time (a '+PHASES[pphi].n+' week) you did '+wt(ex,top)+'. '+(same?'Stay at '+wt(ex,nw)+' and aim for '+e.lo+' to '+e.hi+' reps.':'Try '+wt(ex,nw)+(up?'.'+cabUp(ex,nw):' for '+e.lo+' to '+e.hi+' reps.'))+floorNote,w:nw,r:e.lo};
 }
 // Dumbbells only come in the sizes you own, so a suggested dumbbell weight snaps to one of them
 const dbSizes=()=>{const a=String(S.dbsizes||'5,10,12,15,20,25,30').split(/[,\s]+/).map(Number).filter(x=>x>0).sort((a,b)=>a-b);return a.length?a:[5,10,12,15,20,25,30]};
