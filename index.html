@@ -336,7 +336,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Dec 27, 2026, 10:45 AM CT</footer>
+<footer class="ver" id="ver">Last updated Dec 27, 2026, 11:08 AM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1504,6 +1504,7 @@ function phaseSuggest(ex,e,prev,wid,inc,top){
   let nw=e1/(1+tr/30)*PHF[phi];
   nw=Math.max(inc,Math.round(nw/inc)*inc); if(isCable(ex)) nw=snapCab(nw);
   if(phi!==3&&fr.some(r=>(+r.w||0)>=top-1e-6&&(+r.r||0)>=e.hi)) nw=Math.max(nw,isCable(ex)?snapCab(top+bump(ex,inc)):top+inc); // you already reached the top reps at this weight, so go up, not down
+  if(phi!==3&&fr.some(r=>(+r.w||0)>=top-1e-6&&(+r.r||0)>=e.lo)) nw=Math.max(nw,top); // you already did this weight for at least the new range's reps, so never go lighter
   if(CAPPED.has(ex.id)) nw=Math.min(nw,Math.max(dbMax(),top));
   if(phi===3){ nw=Math.max(inc,Math.min(nw,Math.round(top*0.85/inc)*inc)); if(isCable(ex)) nw=snapCab(nw) } // a recover week goes lighter, never heavier
   const same=Math.abs(nw-top)<inc; if(same) nw=top;
