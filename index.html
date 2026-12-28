@@ -1565,7 +1565,7 @@ const one=(w,r,x)=>((w!==''&&w!=null)?w+(+x>0?'+'+x:'')+'×':'')+(r||'?');
 const isCable=ex=>!!ex&&ex.eq.includes('cable');
 const wu=ex=>isCable(ex)?'plates':'lb';
 const cabLb=()=>Math.max(1,+S.cabLb||7);
-const extSizes=()=>{const a=String(S.extPl||'10, 5, 2.5, 0.5').split(/[ ,]+/).map(Number).filter(n=>n>0).sort((a,b)=>b-a);return a.length?a:[10,5,2.5,0.5]}; // add-on plates she owns for the extender
+const extSizes=()=>{const a=String(S.extPl||'45, 35, 25, 10, 5, 2.5, 0.5').split(/[ ,]+/).map(Number).filter(n=>n>0).sort((a,b)=>b-a);return a.length?a:[45,35,25,10,5,2.5,0.5]}; // add-on plates she owns for the extender
 function extCombo(x){let r=Math.round(x*100)/100,o=[];for(const z of extSizes()){const n=Math.floor(r/z+1e-9);if(n>0){o.push(n>1?n+' x '+z:''+z);r=Math.round((r-n*z)*100)/100}}return o.join(' + ')+(r>0.01?' (about '+r+' lb off)':'')}
 const cabBase=()=>Math.min(cabMax(),Math.max(1,+S.cabBase||12)); // with the extender, pin this many plates and put the rest of the weight on it (the lowest plates are hard to reach)
 const cabMax=()=>Math.max(1,+S.cabMax||15); // the stack only has this many plates; anything heavier needs the plate extender
