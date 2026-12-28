@@ -336,7 +336,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Dec 28, 2026, 1:22 PM CT</footer>
+<footer class="ver" id="ver">Last updated Dec 28, 2026, 1:24 PM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1493,7 +1493,7 @@ function lastBefore(exId,wid,timed,skipRecover){
 const PHF=[0.92,0.95,0.90,0.85]; // how much of your estimated max to use: Build, Strength, Volume, Recover
 function phaseOf(wid){const w=S.weeks[String(wid).split('#')[0]];return w&&typeof w.ph==='number'?w.ph:null}
 const WHY=['Build week: moderate weight, steady reps.','Strength week: heavier weight, fewer reps.','Volume week: lighter weight, more reps.','Recover week: go lighter and leave about 3 reps in the tank.'];
-const cabUp=(ex,nw)=>isCable(ex)?(nw>cabMax()+1e-6?' That is past the full stack ('+cabMax()+' plates). The bottom plates are hard to reach, so pin '+cabBase()+' plates and put the rest ('+cabSplit(nw).x+' lb) on the plate extender, then tick its box.':' Any small add-on works on the pin extender, or take a full plate ('+cabLb()+' lb) if it feels easy.'):''; // note after a cable step up
+const cabUp=(ex,nw)=>isCable(ex)?(nw>cabMax()+1e-6?' That is past the full stack ('+cabMax()+' plates). The bottom plates are hard to reach, so pin '+cabBase()+' plates and put the rest ('+cabSplit(nw).x+' lb: '+extCombo(cabSplit(nw).x)+') on the plate extender, then tick its box.':' Any small add-on works on the pin extender, or take a full plate ('+cabLb()+' lb) if it feels easy.'):''; // note after a cable step up
 const bump=(ex,inc)=>isCable(ex)?Math.max(inc,2/cabLb()):inc; // a cable step up is about 2 lb
 function phaseSuggest(ex,e,prev,wid,inc,top){
   const phi=phaseOf(wid), pphi=prev.wid?phaseOf(prev.wid):null;
@@ -1565,6 +1565,8 @@ const one=(w,r,x)=>((w!==''&&w!=null)?w+(+x>0?'+'+x:'')+'×':'')+(r||'?');
 const isCable=ex=>!!ex&&ex.eq.includes('cable');
 const wu=ex=>isCable(ex)?'plates':'lb';
 const cabLb=()=>Math.max(1,+S.cabLb||7);
+const extSizes=()=>{const a=String(S.extPl||'10, 5, 2.5, 0.5').split(/[ ,]+/).map(Number).filter(n=>n>0).sort((a,b)=>b-a);return a.length?a:[10,5,2.5,0.5]}; // add-on plates she owns for the extender
+function extCombo(x){let r=Math.round(x*100)/100,o=[];for(const z of extSizes()){const n=Math.floor(r/z+1e-9);if(n>0){o.push(n>1?n+' x '+z:''+z);r=Math.round((r-n*z)*100)/100}}return o.join(' + ')+(r>0.01?' (about '+r+' lb off)':'')}
 const cabBase=()=>Math.min(cabMax(),Math.max(1,+S.cabBase||12)); // with the extender, pin this many plates and put the rest of the weight on it (the lowest plates are hard to reach)
 const cabMax=()=>Math.max(1,+S.cabMax||15); // the stack only has this many plates; anything heavier needs the plate extender
 const cabStep=()=>(S.cabAdd===undefined||S.cabAdd==='')?0.5:Math.max(0,+S.cabAdd||0);
@@ -2179,6 +2181,7 @@ function renderSettings(){
     <div class="row"><label for="cablb">Cable stack: pounds per plate</label><input id="cablb" type="number" min="1" max="50" step="0.5" value="${cabLb()}" style="width:90px"></div>
     <div class="row"><label for="cabmax">Cable stack: number of plates (above this you need the plate extender)</label><input id="cabmax" type="number" min="1" max="40" step="1" value="${cabMax()}" style="width:90px"></div>
     <div class="row"><label for="cabbase">Plates to pin when using the extender (the rest goes on the extender)</label><input id="cabbase" type="number" min="1" max="40" step="1" value="${cabBase()}" style="width:90px"></div>
+    <div class="row"><label for="extpl">Add-on plates I own for the extender (lb, separated by commas)</label><input id="extpl" type="text" value="${esc(extSizes().join(', '))}" style="width:200px"></div>
     <div class="row"><label for="cabadd">Smallest pin add-on plate (lb, 0 turns the + lb box off)</label><input id="cabadd" type="number" min="0" max="25" step="0.25" value="${cabStep()}" style="width:90px"></div>
     <div class="row"><label for="tgt">Target length (minutes)</label><input id="tgt" type="number" min="25" max="90" step="5" value="${S.target}" style="width:90px"></div>
     <div class="row"><label for="knee">Knee comfort</label>
@@ -2861,6 +2864,7 @@ document.addEventListener('change',ev=>{
   else if(t.id==='cablb'){S.cabLb=Math.min(50,Math.max(1,+t.value||7));save()}
   else if(t.id==='cabmax'){S.cabMax=Math.min(40,Math.max(1,Math.round(+t.value)||15));save()}
   else if(t.id==='cabbase'){S.cabBase=Math.min(40,Math.max(1,Math.round(+t.value)||12));save()}
+  else if(t.id==='extpl'){S.extPl=String(t.value||'').trim();save()}
   else if(t.id==='cabadd'){S.cabAdd=Math.min(25,Math.max(0,+t.value||0));save()}
   else if(t.id==='tgt'){S.target=Math.min(90,Math.max(25,+t.value||45));save()}
   else if(t.dataset.day!==undefined){
