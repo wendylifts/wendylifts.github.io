@@ -336,7 +336,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Dec 28, 2026, 1:24 PM CT</footer>
+<footer class="ver" id="ver">Last updated Dec 29, 2026, 10:18 AM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1737,7 +1737,7 @@ function exCard(w,e,i,block){
   if(sg&&prev&&ex.k>=1){const ks=kneeState(ex.id); if(ks&&(ks.hold||ks.rest)){const tw=Math.max(...flat(prev.rows).map(r=>+r.w||0)); sg={...sg,w:tw||sg.w,text:'Your knee flagged this move. Stay at '+(tw?wt(ex,tw):'the same effort')+' and keep it pain-free.'}}}
   const tgt=targetReps(e,sg);
   const prevTop=prev?Math.max(0,...flat(prev.rows).map(r=>+r.w||0)):0;
-  const sw=(ex.l&&sg&&+sg.w>0&&Math.abs(+sg.w-prevTop)>1e-6)?+sg.w:null; // weight to fill in when the suggestion changes it
+  const sw=(ex.l&&sg&&+sg.w>0)?+sg.w:null; // weight to fill in: every set starts at the suggested working weight, not at last time's lighter warm-up sets
   const swc=sw!=null&&isCable(ex)?cabSplit(sw):null;
   const s=S.sessions[wid]; const saved=(s&&s.sets[e.id])||[];
   const showW=!!ex.l; const cab0=showW&&isCable(ex)&&cabStep()>0;
