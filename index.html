@@ -299,6 +299,12 @@ body:has(#rest){padding-bottom:96px}
 #rest.fin{background:var(--ok)}
 #rest .btn:not(.teal){background:rgba(255,255,255,.15);border-color:transparent;color:#fff}
 .kneebox{margin:10px 0 2px}.kneebox .hd{display:block;margin-bottom:4px}
+/* Fine / Twinge / Sore buttons: green, amber, red so they don't blend in with Swap, Note and Skip */
+.btn.kb{font-weight:700;border:2px solid;background:transparent}
+.btn.kb1{border-color:#16A34A;color:#15803D;background:#DCFCE7}.btn.kb2{border-color:#D97706;color:#B45309;background:#FEF3C7}.btn.kb3{border-color:#DC2626;color:#B91C1C;background:#FEE2E2}
+.btn.kb1.on{background:#16A34A;color:#fff}.btn.kb2.on{background:#D97706;color:#fff}.btn.kb3.on{background:#DC2626;color:#fff}
+@media (prefers-color-scheme:dark){.btn.kb1{border-color:#4ADE80;color:#86EFAC;background:#14532D55}.btn.kb2{border-color:#FBBF24;color:#FCD34D;background:#78350F55}.btn.kb3{border-color:#F87171;color:#FCA5A5;background:#7F1D1D55}.btn.kb1.on{background:#22C55E;color:#052E16}.btn.kb2.on{background:#F59E0B;color:#1F1300}.btn.kb3.on{background:#EF4444;color:#fff}}
+
 /* larger text + colored coach notes (how-to text unchanged) */
 :root{--coach:#B45309;--cab:#0B5F58}
 @media (prefers-color-scheme:dark){:root{--coach:#FBBF24;--cab:#5EEAD4}}
@@ -336,7 +342,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Dec 29, 2026, 5:10 PM CT</footer>
+<footer class="ver" id="ver">Last updated Dec 31, 2026, 2:14 PM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1116,7 +1122,7 @@ function toeHtml(ex,wid){
   if(!toeWatch(ex)) return '';
   const cur=(S.sessions[wid]&&S.sessions[wid].toe&&S.sessions[wid].toe[ex.id])||0;
   const ts=toeState(ex.id);
-  const btn=(v,l)=>`<button class="btn small ${cur===v?'teal':''}" data-act="toe" data-id="${ex.id}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`;
+  const btn=(v,l)=>`<button class="btn small kb kb${v} ${cur===v?'on':''}" data-act="toe" data-id="${ex.id}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`;
   let msg='';
   if(ts&&ts.rest) msg=`<p class="note">Your big toe flagged this move. I'll leave it out of new workouts until ${ts.until}. Use "Swap for another" to change it today.</p>`;
   else if(ts&&ts.hold) msg='<p class="note">Your big toe twinged on this one. Go easy or skip it. Another twinge and I will rest it.</p>';
@@ -1470,7 +1476,7 @@ function kneeHtml(ex,wid){
   if(!(ex.k>=1)) return '';
   const cur=(S.sessions[wid]&&S.sessions[wid].knee&&S.sessions[wid].knee[ex.id])||0;
   const ks=kneeState(ex.id);
-  const btn=(v,l)=>`<button class="btn small ${cur===v?'teal':''}" data-act="knee" data-id="${ex.id}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`;
+  const btn=(v,l)=>`<button class="btn small kb kb${v} ${cur===v?'on':''}" data-act="knee" data-id="${ex.id}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`;
   let msg='';
   if(ks&&ks.rest) msg=`<p class="note">Your knee flagged this move. I'll leave it out of new workouts until ${ks.until}. Use "Swap for another" to change it today.</p>`;
   else if(ks&&ks.hold) msg='<p class="note">Your knee twinged on this one. Keep the weight the same and stay pain-free. Another twinge and I will rest it.</p>';
