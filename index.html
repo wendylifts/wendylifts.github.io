@@ -342,7 +342,7 @@ body:has(#rest){padding-bottom:96px}
   <div class="rope" aria-hidden="true"></div>
 </header>
 <main id="app"></main>
-<footer class="ver" id="ver">Last updated Dec 31, 2026, 2:14 PM CT</footer>
+<footer class="ver" id="ver">Last updated Jan 1, 2027, 9:51 PM CT</footer>
 <div id="dpill" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" onclick="this.classList.remove('show')"></div>
 
@@ -1104,7 +1104,7 @@ const exById = id => lib().find(x=>x.id===id);
 const TOE=new Set('cable_calf calf db_calf sl_calf slider_pike slider_mc body_saw mtn_climb bench_mc'.split(' '));
 const TOEW=new Set(['reneg','ball_jack','ball_pike','trx_pike','trx_tuck','trx_oblique','step_taps']); // she can try these: no weekly limit, but the Fine/Twinge/Sore buttons show
 const isToe=ex=>!!ex&&TOE.has(ex.id);
-const toeWatch=ex=>!!ex&&(TOE.has(ex.id)||TOEW.has(ex.id)||/push-?up|inchworm/i.test(ex.n||'')||ex.id==='plank_drag'||ex.id==='plank_shift');
+const toeWatch=ex=>!!ex&&(TOE.has(ex.id)||TOEW.has(ex.id)||/push-?up|inchworm|plank/i.test(ex.n||'')||ex.id==='plank_drag'||ex.id==='plank_shift');
 const toeOn=()=>S.toeCare!==false;
 function toeHist(id){
   const ok=(S.toeOk&&S.toeOk[id])||'';
